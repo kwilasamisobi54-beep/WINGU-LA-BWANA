@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>2nd Year - CASFETA TAYOMI</title>
+    <link rel="stylesheet" href="year.css">
+    <style>
+        .content { padding: 20px; }
+        input, select, button { margin: 5px; padding: 8px; }
+        ul { list-style-type: none; padding-left: 0; }
+        li { margin-bottom: 10px; background: #f9f9f9; padding: 10px; border-radius: 5px; }
+        .student-actions button { margin-left: 5px; }
+        #searchBar { width: 300px; padding: 8px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CASFETA TAYOMI - 2nd Year</h1>
+    </div>
+
+    <div class="content">
+        <form id="studentForm">
+            <input type="text" id="name" placeholder="Enter Full Name" required>
+            <select id="course" required>
+                <option value="" disabled selected>Select Course</option>
+                <option value="ICT">ICT</option>
+                <option value="Civil">Civil</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Mechanical">Mechanical</option>
+            </select>
+            <input type="text" id="phone" placeholder="Enter Phone Number" required>
+            <button type="submit">Submit</button>
+            <input type="hidden" id="editIndex" value="">
+            <input type="hidden" id="editCourse" value="">
+        </form>
+
+        <input type="text" id="searchBar" placeholder="Search by name or phone...">
+
+        <h3>Students Grouped by Course</h3>
+        <div id="courseGroups"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById("studentForm");
+        const courseGroups = document.getElementById("courseGroups");
+        const searchBar = document.getElementById("searchBar");
+
+        window.onload = function () {
+            loadStudents();
+        };
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const course = document.getElementById("course").value;
+            const phone = document.getElementById("phone").value;
+            const editIndex = document.getElementById("editIndex").value;
+            const editCourse = document.getElementById("editCourse").value;
+
+            let students = JSON.parse(localStorage.getItem("year2_students")) || {};
+
+            if (editIndex !== "") {
+                students[editCourse][editIndex] = { name, course: editCourse, phone };
+                document.getElementById("editIndex").value = "";
+                document.getElementById("editCourse").value = "";
+            } else {
+                if (!students[course]) students[course] = [];
+                students[course].push({ name, course, phone });
+            }
+
+            localStorage.setItem("year2_students", JSON.stringify(students));
+            form.reset();
+            loadStudents();
+        });
+
+        searchBar.addEventListener("input", function () {
+            loadStudents(searchBar.value.toLowerCase());
+        });
+
+        function loadStudents(search = "") {
+            courseGroups.innerHTML = "";
+            let students = JSON.parse(localStorage.getItem("year2_students")) || {};
+
+            for (let course in students) {
+                let groupDiv = document.createElement("div");
+                groupDiv.innerHTML = `<strong>${course} Students:</strong>`;
+                let ul = document.createElement("ul");
+
+                students[course].forEach((student, index) => {
+                    if (
+                        student.name.toLowerCase().includes(search) ||
+                        student.phone.toLowerCase().includes(search)
+                    ) {
+                        let li = document.createElement("li");
+                        li.innerHTML = `
+                            <strong>Name:</strong> ${student.name} <br>
+                            <strong>Phone:</strong> ${student.phone}
+                            <div class="student-actions">
+                                <button onclick="editStudent('${course}', ${index})">Edit</button>
+                                <button onclick="deleteStudent('${course}', ${index})">Delete</button>
+                            </div>
+                        `;
+                        ul.appendChild(li);
+                    }
+                });
+
+                if (ul.children.length > 0) {
+                    groupDiv.appendChild(ul);
+                    courseGroups.appendChild(groupDiv);
+                }
+            }
+        }
+
+        function editStudent(course, index) {
+            let students = JSON.parse(localStorage.getItem("year2_students")) || {};
+            let student = students[course][index];
+
+            document.getElementById("name").value = student.name;
+            document.getElementById("course").value = student.course;
+            document.getElementById("phone").value = student.phone;
+            document.getElementById("editIndex").value = index;
+            document.getElementById("editCourse").value = course;
+        }
+
+        function deleteStudent(course, index) {
+            if (confirm("Are you sure you want to delete this student?")) {
+                let students = JSON.parse(localStorage.getItem("year2_students")) || {};
+                students[course].splice(index, 1);
+                if (students[course].length === 0) {
+                    delete students[course];
+                }
+                localStorage.setItem("year2_students", JSON.stringify(students));
+                loadStudents();
+            }
+        }
+    </script>
+</body>
+</html>

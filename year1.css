@@ -1,0 +1,44 @@
+.sidebar {
+    width: 200px;
+    position: fixed;
+    top: 80px;
+    left: 0;
+    background-color: #003366;
+    height: 100%;
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar button {
+    background-color: #0059b3;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    margin: 8px;
+    text-align: left;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.sidebar button:hover {
+    background-color: #0073e6;
+}
+
+.sidebar button:active {
+    background-color: #004080;
+}
+
+.header {
+    background-color: #003366;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.content {
+    margin-left: 220px;
+    padding: 20px;
+}

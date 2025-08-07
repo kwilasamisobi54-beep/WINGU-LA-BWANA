@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CASFETA TAYOMI Dashboard</title>
+    <link rel="stylesheet" href="year1.css">
+</head>
+<body>
+    <div class="header">
+        <h1>CASFETA TAYOMI</h1>
+    </div>
+
+    <div class="sidebar">
+        <button onclick="location.href='cas 1.html'">1st Year</button>
+        <button onclick="location.href='year2.html'">2st Year</button>
+        <button onclick="location.href='year3.html'">3st Year</button>
+        <button onclick="location.href='year4.html'">4st Year</button>
+    </div>
+
+        <div class="content" id="inspirationSection">
+    <div class="flower-bg">
+        <img id="jesusImage" src="jesus.jpg" alt="Jesus" class="jesus-image">
+        <blockquote id="bibleVerse">“I can do all things through Christ who strengthens me.” – Philippians 4:13</blockquote>
+        <style>
+            /* === Animated Flower Background === */
+.flower-bg {
+    position: relative;
+    background: url('images/flower1.jpg') center/cover no-repeat;
+    padding: 40px;
+    border-radius: 10px;
+    animation: flowerFade 20s infinite ease-in-out;
+    text-align: center;
+    color: #fff;
+    font-family: 'Georgia', serif;
+    min-height: 400px;
+}
+
+@keyframes flowerFade {
+    0% { background-image: url('k.jpg'); }
+    25% { background-image: url('u.jpg'); }
+    50% { background-image: url('k.jpg'); }
+    75% { background-image: url('mk.jpg'); }
+    100% { background-image: url('downiload.jpg');}
+}
+
+.jesus-image {
+    width: 150px;
+    border-radius: 50%;
+    border: 4px solid white;
+    margin-bottom: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+}
+
+blockquote {
+    font-size: 20px;
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+        </style>
+        <script>
+            const verses = [
+    { text: "“I can do all things through Christ who strengthens me.” – Philippians 4:13", image: "images/jesus1.jpg" },
+    { text: "“For I know the plans I have for you,” declares the Lord. – Jeremiah 29:11", image: "images/jesus2.jpg" },
+    { text: "“The Lord is my shepherd; I shall not want.” – Psalm 23:1", image: "images/jesus3.jpg" },
+    { text: "“Be strong and courageous. Do not be afraid; do not be discouraged.” – Joshua 1:9", image: "images/jesus4.jpg" },
+];
+
+let currentVerse = 0;
+
+function updateInspiration() {
+    currentVerse = (currentVerse + 1) % verses.length;
+    document.getElementById("bibleVerse").textContent = verses[currentVerse].text;
+    document.getElementById("jesusImage").src = verses[currentVerse].image;
+}
+
+setInterval(updateInspiration, 10000); // Change every 10 seconds
+
+        </script>
+    </div>
+</div>
+
+    </div>
+</body>
+</html>

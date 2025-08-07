@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chairperson - CASFETA TAYOMI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+    }
+    nav {
+      background: #003366;
+      color: #fff;
+      padding: 10px;
+      display: flex;
+      justify-content: space-around;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    h2, h3 {
+      color: #003366;
+    }
+    section {
+      background: white;
+      padding: 20px;
+      margin: 20px;
+      border-radius: 8px;
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px 0;
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 10px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="chairperson.html">CHAIRPERSON</a>
+    <a href="katibu.html">KATIBU</a>
+    <a href="eemc.html">EEMC</a>
+    <a href="muhasibu.html">MUHASIBU</a>
+  </nav>
+
+  <h2>Karibu, Chairperson</h2>
+
+  <!-- Faili za Ripoti -->
+  <section>
+    <h3>📁 Faili za Ripoti</h3>
+    <input type="file" id="reportFile">
+    <button onclick="uploadFile()">Pakia</button>
+    <ul id="reportList"></ul>
+  </section>
+
+  <!-- Documents Hub -->
+  <section>
+    <h3>🗃️ Documents Hub</h3>
+    <input type="file" id="docFile">
+    <button onclick="uploadDoc()">Pakia Nyaraka</button>
+    <ul id="docList"></ul>
+  </section>
+
+  <!-- Settings -->
+  <section>
+    <h3>🔐 Settings za Kiongozi</h3>
+    <input type="text" id="leaderName" placeholder="Jina lako mpya">
+    <input type="password" id="leaderPass" placeholder="Password mpya">
+    <button onclick="saveSettings()">Hifadhi</button>
+    <p id="settingMsg"></p>
+  </section>
+
+  <!-- Inbox -->
+  <section>
+    <h3>💬 Tuma Ujumbe</h3>
+    <select id="receiver">
+      <option value="chairperson">Chairperson</option>
+      <option value="katibu">Katibu</option>
+      <option value="eemc">EEMC</option>
+      <option value="muhasibu">Muhasibu</option>
+      <option value="all">Tuma kwa Wote</option>
+    </select><br>
+    <textarea id="messageText" rows="4" cols="50" placeholder="Andika ujumbe wako..."></textarea><br>
+    <button onclick="sendMessage()">Tuma Ujumbe</button>
+    <button onclick="toggleMessages()">📂 Tazama Jumbe</button>
+    <ul id="inboxList" class="hidden"></ul>
+  </section>
+
+  <script>
+    // Faili za ripoti
+    function uploadFile() {
+      const fileInput = document.getElementById('reportFile');
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const reports = JSON.parse(localStorage.getItem('reportFiles') || "[]");
+        reports.push({ name: file.name, content: e.target.result });
+        localStorage.setItem('reportFiles', JSON.stringify(reports));
+        listReports();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function listReports() {
+      const reports = JSON.parse(localStorage.getItem('reportFiles') || "[]");
+      const list = document.getElementById('reportList');
+      list.innerHTML = '';
+      reports.forEach((file, i) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = file.content;
+        a.download = file.name;
+        a.textContent = file.name;
+        li.appendChild(a);
+        const btn = document.createElement('button');
+        btn.textContent = 'Futa';
+        btn.onclick = () => {
+          reports.splice(i, 1);
+          localStorage.setItem('reportFiles', JSON.stringify(reports));
+          listReports();
+        };
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    // Documents
+    function uploadDoc() {
+      const fileInput = document.getElementById('docFile');
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const docs = JSON.parse(localStorage.getItem('documents') || "[]");
+        docs.push({ name: file.name, content: e.target.result });
+        localStorage.setItem('documents', JSON.stringify(docs));
+        listDocs();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function listDocs() {
+      const docs = JSON.parse(localStorage.getItem('documents') || "[]");
+      const list = document.getElementById('docList');
+      list.innerHTML = '';
+      docs.forEach((file, i) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = file.content;
+        a.download = file.name;
+        a.textContent = file.name;
+        li.appendChild(a);
+        const btn = document.createElement('button');
+        btn.textContent = 'Futa';
+        btn.onclick = () => {
+          docs.splice(i, 1);
+          localStorage.setItem('documents', JSON.stringify(docs));
+          listDocs();
+        };
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    // Settings
+    function saveSettings() {
+      const name = document.getElementById('leaderName').value;
+      const pass = document.getElementById('leaderPass').value;
+      if (!name || !pass) {
+        document.getElementById('settingMsg').textContent = "Jaza jina na nenosiri.";
+        return;
+      }
+      localStorage.setItem('leaderSettings', JSON.stringify({ name, pass }));
+      document.getElementById('settingMsg').textContent = "Taarifa zimehifadhiwa!";
+    }
+
+    // Messaging
+    function sendMessage() {
+      const text = document.getElementById('messageText').value;
+      const to = document.getElementById('receiver').value;
+      if (!text) return;
+
+      let messages = JSON.parse(localStorage.getItem('messages') || "[]");
+
+      if (to === 'all') {
+        ['chairperson', 'katibu', 'eemc', 'muhasibu'].forEach(role => {
+          messages.push({ to: role, text, time: new Date().toLocaleString() });
+        });
+      } else {
+        messages.push({ to, text, time: new Date().toLocaleString() });
+      }
+
+      localStorage.setItem('messages', JSON.stringify(messages));
+      document.getElementById('messageText').value = '';
+      alert("Ujumbe umetumwa!");
+      listMessages();
+    }
+
+    function listMessages() {
+      const inbox = document.getElementById('inboxList');
+      inbox.innerHTML = '';
+      const messages = JSON.parse(localStorage.getItem('messages') || "[]");
+      const myRole = "chairperson";
+
+      messages.filter(m => m.to === myRole).forEach(msg => {
+        const li = document.createElement('li');
+        li.textContent = `[${msg.time}] ${msg.text}`;
+        inbox.appendChild(li);
+      });
+    }
+
+    function toggleMessages() {
+      const inbox = document.getElementById('inboxList');
+      inbox.classList.toggle('hidden');
+      if (!inbox.classList.contains('hidden')) {
+        listMessages();
+      }
+    }
+
+    // Init
+    listReports();
+    listDocs();
+    listMessages();
+  </script>
+</body>
+</html>
+

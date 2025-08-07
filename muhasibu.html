@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <title>Muhasibu - CASFETA TAYOMI</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #004080;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .top-nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+    }
+    .top-nav a.active {
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    main.container {
+      padding: 20px;
+      background: #fff;
+      max-width: 900px;
+      margin: auto;
+    }
+    section {
+      margin-bottom: 30px;
+    }
+    input, select, textarea, button {
+      margin: 5px 0;
+      padding: 8px;
+      width: 100%;
+    }
+    button {
+      background-color: #004080;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    ul { list-style: none; padding: 0; }
+    li { background: #e0e0e0; margin: 5px 0; padding: 10px; }
+    label { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="top-nav">
+      <a href="chairperson.html">CHAIRPERSON</a>
+      <a href="katibu.html">KATIBU</a>
+      <a href="eemc.html">EEMC</a>
+      <a href="muhasibu.html" class="active">MUHASIBU</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Dashboard ya Muhasibu</h2>
+
+    <!-- Gharama -->
+    <section>
+      <h3>➕ Ongeza Matumizi kwa Mwezi</h3>
+      <form id="expensesForm">
+        <label for="month">Mwezi:</label>
+        <select id="month" required>
+          <option value="">--Chagua--</option>
+          <option value="0">Januari</option>
+          <option value="1">Februari</option>
+          <option value="2">Machi</option>
+          <option value="3">Aprili</option>
+          <option value="4">Mei</option>
+          <option value="5">Juni</option>
+          <option value="6">Julai</option>
+          <option value="7">Agosti</option>
+          <option value="8">Septemba</option>
+          <option value="9">Oktoba</option>
+          <option value="10">Novemba</option>
+          <option value="11">Desemba</option>
+        </select>
+        <label for="amount">Kiasi (Tsh):</label>
+        <input type="number" id="amount" required />
+        <button type="submit">Hifadhi</button>
+      </form>
+    </section>
+
+    <section>
+      <h3>📊 Grafu ya Matumizi kwa Miezi</h3>
+      <canvas id="expensesChart" width="400" height="200"></canvas>
+    </section>
+
+    <!-- Faili za Ripoti -->
+    <section>
+      <h3>📁 Faili za Ripoti</h3>
+      <input type="file" id="reportUpload" />
+      <ul id="reportList"></ul>
+    </section>
+
+    <!-- Kalenda -->
+    <section>
+      <h3>📅 Kalenda ya Mikutano ya Kifedha</h3>
+      <form id="meetingForm">
+        <label>Tarehe:</label>
+        <input type="date" id="meetingDate" required />
+        <label>Maelezo:</label>
+        <input type="text" id="meetingDetails" required />
+        <button type="submit">Hifadhi Mkutano</button>
+      </form>
+      <ul id="meetingList"></ul>
+    </section>
+
+    <!-- Documents -->
+    <section>
+      <h3>🗃️ Documents Hub</h3>
+      <input type="file" id="docUpload" />
+      <ul id="docList"></ul>
+    </section>
+
+    <!-- Messages -->
+    <section>
+      <h3>💬 Ujumbe kati ya Viongozi</h3>
+      <form id="messageForm">
+        <label>Mtumie Nani:</label>
+        <select id="recipient">
+          <option value="all">Wote</option>
+          <option value="chairperson">Chairperson</option>
+          <option value="katibu">Katibu</option>
+          <option value="eemc">EEMC</option>
+        </select>
+        <textarea id="newMessage" placeholder="Andika ujumbe..." required></textarea>
+        <button type="submit">Tuma Ujumbe</button>
+      </form>
+      <button onclick="toggleMessages()">💾 Tazama Jumbe Zilizohifadhiwa</button>
+      <ul id="messageBoard" style="display: none;"></ul>
+    </section>
+
+    <!-- Settings -->
+    <section>
+      <h3>🔐 Settings za Muhasibu</h3>
+      <label>Jina:</label>
+      <input type="text" id="username" />
+      <label>Nenosiri:</label>
+      <input type="password" id="password" />
+      <button onclick="saveSettings()">Hifadhi Taarifa</button>
+    </section>
+  </main>
+
+  <script>
+    // Matumizi
+    const form = document.getElementById("expensesForm");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const month = parseInt(document.getElementById("month").value);
+      const amount = parseFloat(document.getElementById("amount").value);
+      let data = JSON.parse(localStorage.getItem("monthlyExpenses")) || new Array(12).fill(0);
+      data[month] = amount;
+      localStorage.setItem("monthlyExpenses", JSON.stringify(data));
+      renderChart();
+      form.reset();
+    });
+
+    const barColors = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#bab0ac", "#7f7f7f", "#17becf"];
+    function renderChart() {
+      const data = JSON.parse(localStorage.getItem("monthlyExpenses")) || new Array(12).fill(0);
+      const ctx = document.getElementById("expensesChart").getContext("2d");
+      if (window.myChart) window.myChart.destroy();
+      window.myChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ago", "Sep", "Okt", "Nov", "Des"],
+          datasets: [{ label: "Matumizi (Tsh)", data: data, backgroundColor: barColors }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+    }
+    renderChart();
+
+    // Ripoti
+    const reportInput = document.getElementById("reportUpload");
+    const reportList = document.getElementById("reportList");
+    reportInput.addEventListener("change", () => {
+      const files = JSON.parse(localStorage.getItem("reports") || "[]");
+      files.push(reportInput.files[0].name);
+      localStorage.setItem("reports", JSON.stringify(files));
+      renderReports();
+    });
+    function renderReports() {
+      const files = JSON.parse(localStorage.getItem("reports") || "[]");
+      reportList.innerHTML = files.map(f => `<li>${f}</li>`).join("");
+    }
+    renderReports();
+
+    // Documents
+    const docInput = document.getElementById("docUpload");
+    const docList = document.getElementById("docList");
+    docInput.addEventListener("change", () => {
+      const docs = JSON.parse(localStorage.getItem("documents") || "[]");
+      docs.push(docInput.files[0].name);
+      localStorage.setItem("documents", JSON.stringify(docs));
+      renderDocs();
+    });
+    function renderDocs() {
+      const docs = JSON.parse(localStorage.getItem("documents") || "[]");
+      docList.innerHTML = docs.map(d => `<li>${d}</li>`).join("");
+    }
+    renderDocs();
+
+    // Meetings
+    document.getElementById("meetingForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const date = document.getElementById("meetingDate").value;
+      const detail = document.getElementById("meetingDetails").value;
+      const meetings = JSON.parse(localStorage.getItem("meetings") || "[]");
+      meetings.push({ date, detail });
+      localStorage.setItem("meetings", JSON.stringify(meetings));
+      renderMeetings();
+      this.reset();
+    });
+    function renderMeetings() {
+      const meetings = JSON.parse(localStorage.getItem("meetings") || "[]");
+      document.getElementById("meetingList").innerHTML = meetings.map(m => `<li>${m.date}: ${m.detail}</li>`).join("");
+    }
+    renderMeetings();
+
+    // Messages
+    const msgForm = document.getElementById("messageForm");
+    const msgBoard = document.getElementById("messageBoard");
+    msgForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const content = document.getElementById("newMessage").value;
+      const recipient = document.getElementById("recipient").value;
+      const messages = JSON.parse(localStorage.getItem("messages") || "[]");
+      messages.push({ content, recipient, time: new Date().toLocaleString() });
+      localStorage.setItem("messages", JSON.stringify(messages));
+      this.reset();
+      displayMessages();
+    });
+
+    function toggleMessages() {
+      const board = document.getElementById("messageBoard");
+      board.style.display = board.style.display === "none" ? "block" : "none";
+      displayMessages();
+    }
+
+    function displayMessages() {
+      const messages = JSON.parse(localStorage.getItem("messages") || "[]");
+      msgBoard.innerHTML = messages.map(m => `<li>[${m.recipient}] ${m.time}: ${m.content}</li>`).join("");
+    }
+
+    // Settings
+    function saveSettings() {
+      const name = document.getElementById("username").value;
+      const pwd = document.getElementById("password").value;
+      localStorage.setItem("accountSettings", JSON.stringify({ name, pwd }));
+      alert("Taarifa zimehifadhiwa!");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>CASFETA TAYOMI - 1st Year</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+        .content {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        input, select, button, input[list] {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        button[type="submit"] {
+            background-color: #00539C;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button[type="submit"]:hover {
+            background-color: #003d66;
+        }
+        #storagePageBtn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+            border: none;
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        #storagePageBtn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h2>Register Student</h2>
+        <form id="studentForm">
+            <input type="text" id="name" placeholder="Enter Full Name" required />
+            
+            <input list="courses" id="course" placeholder="Select or type course" required />
+            <datalist id="courses">
+                <option value="ICT"></option>
+                <option value="Civil"></option>
+                <option value="Electrical"></option>
+                <option value="Mechanical"></option>
+            </datalist>
+
+            <input type="text" id="phone" placeholder="Enter Phone Number" required />
+            <button type="submit">Submit</button>
+        </form>
+
+        <button id="storagePageBtn">Go to Stored Students</button>
+    </div>
+
+    <script>
+        const form = document.getElementById("studentForm");
+        const storagePageBtn = document.getElementById("storagePageBtn");
+
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const course = document.getElementById("course").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+
+            if (!name || !course || !phone) {
+                alert("Please fill all fields.");
+                return;
+            }
+
+            let students = JSON.parse(localStorage.getItem("year1_students")) || {};
+
+            if (!students[course]) students[course] = [];
+            students[course].push({ name, course, phone });
+
+            localStorage.setItem("year1_students", JSON.stringify(students));
+
+            alert("Student saved successfully!");
+            form.reset();
+        });
+
+        storagePageBtn.addEventListener("click", () => {
+            window.location.href = "storage.html";
+        });
+    </script>
+</body>
+</html>

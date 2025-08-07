@@ -1,0 +1,94 @@
+/* ===== Form Styling ===== */
+form {
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 20px;
+    background: hsl(266, 96%, 40%);
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+form input,
+form select {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+form button {
+    width: 100%;
+    background-color: #0059b3;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+form button:hover {
+    background-color: #0073e6;
+}
+
+/* ===== Student Group Display ===== */
+#courseGroups {
+    max-width: 600px;
+    margin: 30px auto;
+}
+
+#courseGroups strong {
+    font-size: 18px;
+    display: block;
+    margin-top: 20px;
+    color: #003366;
+}
+
+#courseGroups ul {
+    padding-left: 0;
+}
+
+#courseGroups li {
+    background-color: #f5f5f5;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    position: relative;
+    list-style-type: none;
+}
+
+/* Buttons inside list */
+.student-actions {
+    margin-top: 8px;
+}
+
+.student-actions button {
+    background-color: #0066cc;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin-right: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.student-actions button:hover {
+    background-color: #004d99;
+}
+
+/* ===== Search Input ===== */
+#searchBar {
+    display: block;
+    margin: 20px auto;
+    width: 90%;
+    max-width: 400px;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
